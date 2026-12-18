@@ -1,0 +1,168 @@
+# Tribunl Verdict GitHub Action
+
+Judge a pull request with Tribunl, an independent evaluator, and get the
+verdict where the work happens: one comment on the PR, updated in place per
+commit, plus a step summary and workflow outputs.
+
+Tribunl checks delivered work against a brief (the checklist the work is
+judged by) inside a trusted execution environment and returns a complete or
+reject verdict with a Merkle evidence bundle. Anyone can re-check the
+receipt later at [thetribunl.com/verdicts](https://thetribunl.com/verdicts).
+Tribunl is verification, not permission: it never holds funds and it does not
+decide whether you may merge. Your branch protection rules do that, and this
+action can feed them by failing the step on a reject.
+
+## Quick start
+
+1. Get a Tribunl API key from [thetribunl.com](https://thetribunl.com) and
+   save it as a repository secret named `TRIBUNL_API_KEY`.
+2. Copy [examples/tribunl.yml](examples/tribunl.yml) to
+   `.github/workflows/tribunl.yml` and the action lives at thecapitalmatrixsystems-lgtm/tribunl-action (proposed repo, confirm at creation)
+   owner's name.
+
+```yaml
+name: Tribunl verdict
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  tribunl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: thecapitalmatrixsystems-lgtm/tribunl-action@v1
+        with:
+          api-key: ${{ secrets.TRIBUNL_API_KEY }}
+```
+
+By default the action judges the PR diff (`base...head`, with a changed
+files list) against a brief taken from the PR title and body. A clear PR
+description makes a better brief. If your PR descriptions are not the spec,
+pass `brief` or `brief-file` explicitly.
+
+## Permissions
+
+Least privilege is two grants:
+
+- `contents: read` so checkout can fetch the code for the diff.
+- `pull-requests: write` so the action can read and upsert the verdict
+  comment.
+
+No `checks: write` is needed. The action reports through the step status,
+the step summary, the PR comment, and its outputs. If you set
+`comment: false`, `pull-requests: write` can be dropped too, but then the
+skip-if-judged guard has no comment to check (see below).
+
+## Inputs
+
+| Input | Default | Notes |
+| --- | --- | --- |
+| `api-key` | (none) | Tribunl API key, from a secret. Masked in logs, never printed. |
+| `github-token` | `${{ github.token }}` | Used for the PR comment. |
+| `brief` | PR title and body | What the work was supposed to do. Max 8000 characters. |
+| `brief-file` | (none) | File holding the brief, used when `brief` is empty. |
+| `deliverable` | (none) | Delivered work as text. Max 40000 characters. Wins over the diff. |
+| `deliverable-file` | (none) | File holding the deliverable. Wins over `deliverable` and the diff. |
+| `diff` | `true` | Judge the PR diff when no deliverable input is set. Needs `fetch-depth: 0`. |
+| `job-type` | `code` | Job type sent to Tribunl. Code work sits under the core trial pool. |
+| `job-value-usd` | `100` | Stated job value in USD. At least 25 for `code` and `core`. |
+| `rubric` | (none) | Optional checklist override, plain text or a JSON string. |
+| `fail-on-reject` | `true` | Fail the step when the verdict is reject. |
+| `comment` | `true` | Post or update the verdict comment on the PR. |
+| `base-url` | `https://a2a.thetribunl.com` | Tribunl bridge base URL. |
+| `poll-timeout-seconds` | `600` | How long to wait for the verdict. |
+| `poll-interval-seconds` | `5` | Seconds between verdict polls. |
+| `skip-if-judged` | `true` | Skip submitting when this commit already has a verdict comment. |
+| `fork-behavior` | `skip` | `skip` or `fail` on fork PRs with no API key. |
+
+Brief plus deliverable must stay under 120000 characters total. Oversized
+briefs and diffs are truncated to their caps with an explicit note inside
+the submitted text saying the judge did not see the omitted tail, and the
+changed files list is always included so the scope of the change is visible
+even when the diff body is cut.
+
+## Outputs
+
+| Output | Notes |
+| --- | --- |
+| `verdict` | `complete`, `reject`, `skipped`, or `auth-required`. |
+| `leaf` | Evidence leaf for the verdict. |
+| `receipt-url` | Public receipt URL. |
+| `task-id` | Tribunl task id. |
+| `failed-checks` | Comma-separated ids of failed checks. Empty when all pass. |
+
+## How the comment works, and reruns
+
+Each verdict comment carries a hidden marker,
+`<!-- tribunl-verdict:SHA -->`, keyed to the head commit. A new commit gets
+a new comment. The same commit updates its existing comment instead of
+stacking duplicates.
+
+Submitting is not idempotent on the server side: every submit can create a
+new verdict and may charge again. That is why `skip-if-judged` defaults to
+true. Before submitting, the action looks for the marker comment for this
+commit and, if a verdict is already recorded there, reuses it (including
+failing the step again on a prior reject) instead of paying for a second
+judging. Set `skip-if-judged: false` only when you deliberately want a fresh
+verdict for the same commit. Note the guard reads the PR comment, so it
+needs `comment: true` and a token that can read PR comments.
+
+## Fork pull requests
+
+Workflows triggered by `pull_request` from a fork do not receive repository
+secrets, so `api-key` arrives empty. The action detects this and skips with
+a notice (the step passes and the `verdict` output is `skipped`) rather
+than failing every outside contribution. Set `fork-behavior: fail` if you
+would rather the check go red. A maintainer can get a verdict on fork work
+by pushing the branch into the base repository and opening the PR from
+there.
+
+Do not switch the trigger to `pull_request_target` just to hand secrets to
+fork code. That event runs with a write token and secrets in the base
+repository context; combining it with checking out untrusted head code is a
+known supply chain risk. This action only reads a diff, but the safe
+default stands: judge fork work from a maintainer-owned branch.
+
+## Pricing and trials
+
+A code verdict costs $2. Free trials cover the core and retail job types,
+and code work (`job-type: code`) counts under core, so trial verdicts can
+judge PRs. Trial verdicts run on testnet.
+
+When payment is needed and none is set up, Tribunl returns an
+auth-required state. CI cannot pay interactively, so the action fails with
+a clear message, surfaces the checkout URL when one is provided, and posts
+the same note as the PR comment. Set up a free trial, a prepaid balance, or
+a card on file for the API key, then rerun the workflow.
+
+## What gets sent where
+
+The brief and the deliverable (by default, your PR diff) are sent to the
+Tribunl bridge at `https://a2a.thetribunl.com` over HTTPS with your API key
+in the `X-API-Key` header. The key is masked with `add-mask` and neither
+the key nor the deliverable is ever written to the workflow log. Only sizes,
+the task id, the verdict, and the receipt URL are logged. Keep that data
+flow in mind for private repositories: judging a diff means sharing that
+diff with Tribunl.
+
+## Development
+
+Plain Node 20, standard library only, no dependencies and no bundler.
+`action.yml` runs `src/index.js` directly, so what is in this repository is
+exactly what runs.
+
+```sh
+npm test
+```
+
+Tests use `node:test` with a mocked `fetch` for both the Tribunl bridge and
+the GitHub API, and cover submit and poll, comment create and update, the
+skip-if-judged guard, diff truncation, verdict rendering, auth-required,
+and fork skipping. No test makes a real network call or spends anything.

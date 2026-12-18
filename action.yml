@@ -1,0 +1,118 @@
+name: Tribunl Verdict
+description: >-
+  Judge a pull request diff (or any deliverable) with Tribunl, an independent
+  evaluator, and post the verdict as one upserted PR comment per commit.
+author: Tribunl
+branding:
+  icon: check-circle
+  color: purple
+
+inputs:
+  api-key:
+    description: >-
+      Tribunl API key. Pass it from a repository secret, for example
+      ${{ secrets.TRIBUNL_API_KEY }}. Required in practice; left optional in
+      this manifest so fork pull requests, which receive no secrets, can skip
+      gracefully instead of failing. The action fails if it is empty on a
+      non-fork run.
+    required: false
+    default: ''
+  github-token:
+    description: Token used to read and write the PR verdict comment.
+    required: false
+    default: ${{ github.token }}
+  brief:
+    description: >-
+      What the work was supposed to do (max 8000 characters). Defaults to the
+      pull request title and body.
+    required: false
+    default: ''
+  brief-file:
+    description: Path to a file holding the brief. Used when brief is empty.
+    required: false
+    default: ''
+  deliverable:
+    description: >-
+      The delivered work as text (max 40000 characters). Takes precedence
+      over the diff.
+    required: false
+    default: ''
+  deliverable-file:
+    description: >-
+      Path to a file holding the deliverable. Takes precedence over
+      deliverable and the diff.
+    required: false
+    default: ''
+  diff:
+    description: >-
+      When true and no deliverable input is set, judge the pull request diff
+      (base...head) with a changed files list. Needs a checkout that contains
+      both commits, so use actions/checkout with fetch-depth: 0.
+    required: false
+    default: 'true'
+  job-type:
+    description: 'Job type sent to Tribunl. Code work uses code, which sits under the core trial pool.'
+    required: false
+    default: code
+  job-value-usd:
+    description: >-
+      Stated value of the job in USD. Must be at least 25 for code and core
+      job types.
+    required: false
+    default: '100'
+  rubric:
+    description: >-
+      Optional rubric (checklist) override. Plain text, or a JSON object or
+      array string.
+    required: false
+    default: ''
+  fail-on-reject:
+    description: Fail the workflow step when the verdict is reject.
+    required: false
+    default: 'true'
+  comment:
+    description: Post or update the verdict comment on the pull request.
+    required: false
+    default: 'true'
+  base-url:
+    description: Tribunl bridge base URL.
+    required: false
+    default: https://a2a.thetribunl.com
+  poll-timeout-seconds:
+    description: How long to wait for the verdict before failing.
+    required: false
+    default: '600'
+  poll-interval-seconds:
+    description: Seconds between verdict polls.
+    required: false
+    default: '5'
+  skip-if-judged:
+    description: >-
+      When true, check for an existing verdict comment for this commit before
+      submitting and skip a duplicate submit. Submit is not server
+      idempotent, so a rerun without this guard can create a new verdict and
+      may charge again.
+    required: false
+    default: 'true'
+  fork-behavior:
+    description: >-
+      What to do on a fork pull request when no API key is available: skip
+      (notice, step passes) or fail.
+    required: false
+    default: skip
+
+outputs:
+  verdict:
+    description: 'complete, reject, skipped, or auth-required.'
+  leaf:
+    description: Evidence leaf for the verdict, when one was issued.
+  receipt-url:
+    description: Public receipt URL for the verdict.
+  task-id:
+    description: Tribunl task id for the submitted job.
+  failed-checks:
+    description: Comma-separated ids of the failed checks. Empty when all checks pass.
+
+runs:
+  using: node20
+  main: src/index.js
