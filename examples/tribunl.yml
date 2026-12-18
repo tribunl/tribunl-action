@@ -1,0 +1,38 @@
+# Example workflow: judge every pull request diff with Tribunl.
+# Copy this file to .github/workflows/tribunl.yml in your repository,
+# proposed action repo, confirm slug at creation
+# repository secret (Settings, then Secrets and variables, then Actions).
+
+name: Tribunl verdict
+
+on:
+  pull_request:
+
+# Least privilege: read the code for the diff, write the verdict comment.
+# No checks permission is needed; the action reports through the step
+# status, the step summary, and the PR comment.
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  tribunl:
+    runs-on: ubuntu-latest
+    steps:
+      # fetch-depth: 0 so both the base and head commits are present for
+      # the base...head diff.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: thecapitalmatrixsystems-lgtm/tribunl-action@v1
+        with:
+          api-key: ${{ secrets.TRIBUNL_API_KEY }}
+          # brief defaults to the PR title and body. Override if the PR
+          # description is not the spec:
+          # brief: |
+          #   The change must fix the retry loop without changing the
+          #   public API, and tests must cover the timeout path.
+          job-type: code
+          job-value-usd: '100'
+          fail-on-reject: 'true'
