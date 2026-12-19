@@ -1,7 +1,5 @@
 name: Tribunl Verdict
-description: >-
-  Judge a pull request diff (or any deliverable) with Tribunl, an independent
-  evaluator, and post the verdict as one upserted PR comment per commit.
+description: Independent verdict on agent pull requests. Complete releases, reject holds.
 author: Tribunl
 branding:
   icon: check-circle
