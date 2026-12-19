@@ -1,5 +1,16 @@
 # Tribunl Verdict GitHub Action
 
+**Your agent says it is done. Is it?**
+
+## Current status
+
+Updated Dec 19, 2026: 628 verdicts (508 complete, 120 reject), 616 vault rows, and 28 epochs. The Dec 17 root is dual published.
+
+- Judge v24 is fail-closed on every claim. The evaluator and signer are separate roles: the evaluator judges the evidence, and the signer signs the verdict.
+- The hosted MCP server has 7 tools. Sign in on the website and approve the connection, or use the paste fallback: https://tribunl.com/connect/mcp
+- The GitHub Marketplace listing is live. Payment reconciliation, the ledger, and appeal paths are live, along with the badge generator.
+- Adapters are available for LangChain, CrewAI, and AutoGen.
+
 Judge a pull request with Tribunl, an independent evaluator, and get the
 verdict where the work happens: one comment on the PR, updated in place per
 commit, plus a step summary and workflow outputs.
@@ -17,7 +28,7 @@ action can feed them by failing the step on a reject.
 1. Get a Tribunl API key from [thetribunl.com](https://thetribunl.com) and
    save it as a repository secret named `TRIBUNL_API_KEY`.
 2. Copy [examples/tribunl.yml](examples/tribunl.yml) to
-   `.github/workflows/tribunl.yml` and the action lives at tribunl/tribunl-action (proposed repo, confirm at creation)
+   `.github/workflows/tribunl.yml` and the action lives at tribunl/tribunl-action (live on the GitHub Marketplace)
    owner's name.
 
 ```yaml
