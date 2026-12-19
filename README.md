@@ -166,3 +166,11 @@ Tests use `node:test` with a mocked `fetch` for both the Tribunl bridge and
 the GitHub API, and cover submit and poll, comment create and update, the
 skip-if-judged guard, diff truncation, verdict rendering, auth-required,
 and fork skipping. No test makes a real network call or spends anything.
+
+
+## Pay on Complete
+
+Lock payment on your rail. Tribunl judges delivered work against the pinned checklist. Complete releases. Reject holds for revision, refund, or dispute under rail rules. Rail or parties hold funds. Tribunl never holds funds, no take rate. ACP escrow first, proven Base mainnet.
+
+Guide: https://thetribunl.com/pay-on-complete/
+Past verdicts: https://thetribunl.com/verdicts/
