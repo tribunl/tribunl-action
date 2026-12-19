@@ -28,7 +28,7 @@ action can feed them by failing the step on a reject.
 1. Get a Tribunl API key from [thetribunl.com](https://thetribunl.com) and
    save it as a repository secret named `TRIBUNL_API_KEY`.
 2. Copy [examples/tribunl.yml](examples/tribunl.yml) to
-   `.github/workflows/tribunl.yml` and the action lives at tribunl/tribunl-action (live on the GitHub Marketplace)
+   `.github/workflows/tribunl.yml` and the action lives at tribunl/tribunl-action (live on the GitHub Marketplace) under the
    owner's name.
 
 ```yaml
