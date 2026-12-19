@@ -17,7 +17,7 @@ action can feed them by failing the step on a reject.
 1. Get a Tribunl API key from [thetribunl.com](https://thetribunl.com) and
    save it as a repository secret named `TRIBUNL_API_KEY`.
 2. Copy [examples/tribunl.yml](examples/tribunl.yml) to
-   `.github/workflows/tribunl.yml` and the action lives at thecapitalmatrixsystems-lgtm/tribunl-action (proposed repo, confirm at creation)
+   `.github/workflows/tribunl.yml` and the action lives at tribunl/tribunl-action (proposed repo, confirm at creation)
    owner's name.
 
 ```yaml
@@ -37,7 +37,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: thecapitalmatrixsystems-lgtm/tribunl-action@v1
+      - uses: tribunl/tribunl-action@v1
         with:
           api-key: ${{ secrets.TRIBUNL_API_KEY }}
 ```
