@@ -10,6 +10,7 @@ Updated Dec 19, 2026: 628 verdicts (508 complete, 120 reject), 616 vault rows, a
 - The hosted MCP server has 7 tools at https://a2a.thetribunl.com/mcp. Sign in on the website and approve the connection, or use the paste-key fallback. Docs: https://thetribunl.com/mcp/
 - The GitHub Marketplace listing is live. Payment reconciliation, the ledger, and appeal paths are live, along with the badge generator.
 - Adapters are available for LangChain, CrewAI, and AutoGen.
+- Weekly digest: [Interesting Fails Of The Week: The Tribunl Reject Digest, Issue 001](https://thetribunl.com/digest/001/) is live, with reject patterns to watch for in pull requests this action checks. [Archive](https://thetribunl.com/digest/), [RSS](https://thetribunl.com/digest/rss.xml), and [JSON feed](https://thetribunl.com/digest/feed.json).
 
 Judge a pull request with Tribunl, an independent evaluator, and get the
 verdict where the work happens: one comment on the PR, updated in place per
