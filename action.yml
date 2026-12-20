@@ -1,9 +1,7 @@
 name: Tribunl Verdict
 description: >-
-  Judge a pull request diff (or any deliverable) with Tribunl, an independent
-  evaluator, post the verdict as one upserted PR comment per commit, and emit
-  a Pay on Complete releasable signal for a downstream release job.
-author: Tribunl
+  Independent verdict on pull requests. Complete releases payment, reject holds.
+  author: Tribunl
 branding:
   icon: check-circle
   color: purple
