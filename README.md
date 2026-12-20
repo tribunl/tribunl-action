@@ -94,6 +94,11 @@ skip-if-judged guard has no comment to check (see below).
 | `poll-interval-seconds` | `5` | Seconds between verdict polls. |
 | `skip-if-judged` | `true` | Skip submitting when this commit already has a verdict comment. |
 | `fork-behavior` | `skip` | `skip` or `fail` on fork PRs with no API key. |
+| `finality` | `appeal-window` | Pay on Complete finality. See below. |
+| `appeal-waived` | `false` | Losing party waived appeal. Only with a real waiver. |
+| `idempotency-key` | derived | Dedupe key for the downstream release step. |
+| `rail-job-id` | `owner/repo#pr@sha` | Job id on your rail, bound into the receipt. |
+| `receipt-file` | (none) | Path to write the Release Signal receipt JSON to. |
 
 Brief plus deliverable must stay under 120000 characters total. Oversized
 briefs and diffs are truncated to their caps with an explicit note inside
@@ -110,6 +115,26 @@ even when the diff body is cut.
 | `receipt-url` | Public receipt URL. |
 | `task-id` | Tribunl task id. |
 | `failed-checks` | Comma-separated ids of failed checks. Empty when all pass. |
+| `releasable` | Pay on Complete release signal, string `true` or `false`. |
+| `state` | `released`, `pending-finality`, or `held`. |
+| `reason` | Why payment is held or pending. Empty when releasable. |
+| `appeal-deadline` | When the 48 hour appeal window ends. |
+| `idempotency-key` | Dedupe key for the downstream release step. |
+| `release-signal` | Release Signal receipt JSON, spec v0.1. |
+
+## Pay on Complete: gate a release job on the verdict
+
+The merge moment and the pay moment are the same shape: work is delivered, an independent judge checks it against a checklist locked before judging, complete releases, reject holds. This action emits that signal for CI. Spec: [Pay on Complete v0.1](https://thetribunl.com/standard/pay-on-complete-0.1/). Guide: [thetribunl.com/pay-on-complete](https://thetribunl.com/pay-on-complete/).
+
+The `releasable` output is the string `true` only on a signed complete verdict that is final. Every other outcome holds with `releasable: false`: reject, payment required, judge error, timeout, unknown verdict, unsigned complete, fork skip, invalid input. Complete inside the 48 hour appeal window is `pending-finality` with reason `appeal-window`.
+
+Finality defaults to `appeal-window`. Rerun after `appeal-deadline`, or set `appeal-waived: true` with a real waiver, and the rerun finalizes from the receipt in the PR comment. No new judging, no new charge. Finality is pinned in the receipt: switching to `immediate` after seeing the verdict does not release. `finality: immediate` is explicit opt-in chosen before judging; a later appeal can change the record and reputation, not money already released.
+
+Every judged outcome carries a Release Signal receipt: `release-signal` output, PR comment details, and `receipt-file` when set. Gate the release job on `releasable == 'true'` and dedupe on the idempotency key. Full example: [examples/pay-on-complete.yml](examples/pay-on-complete.yml).
+
+Tribunl never holds funds and never signs payments. The release job is your own rail code. There is no take rate; the verdict fee is the usual price.
+
+One honest limit: an appeal verdict is a separate record. Before releasing on a finalized signal, if an appeal was filed, check the current verdict at the receipt URL. The rerun verifies recorded task state and holds if it cannot verify, but does not read the appeal ledger for you.
 
 ## How the comment works, and reruns
 
