@@ -1,5 +1,8 @@
 name: Tribunl Verdict
-description: Independent verdict on agent pull requests. Complete releases, reject holds.
+description: >-
+  Judge a pull request diff (or any deliverable) with Tribunl, an independent
+  evaluator, post the verdict as one upserted PR comment per commit, and emit
+  a Pay on Complete releasable signal for a downstream release job.
 author: Tribunl
 branding:
   icon: check-circle
@@ -99,6 +102,42 @@ inputs:
     required: false
     default: skip
 
+  finality:
+    description: >-
+      Pay on Complete finality. appeal-window (default): a complete verdict
+      inside the 48 hour appeal window is pending-finality and releasable
+      stays false until a rerun after the appeal deadline or an appeal
+      waiver. immediate: explicit opt-in chosen before judging, releasable
+      is true on complete and a later appeal cannot pull money back.
+    required: false
+    default: appeal-window
+  appeal-waived:
+    description: >-
+      The losing party waived appeal. Finalizes a complete verdict inside
+      the appeal window. Only set this with a real waiver.
+    required: false
+    default: 'false'
+  idempotency-key:
+    description: >-
+      Dedupe key bound into the Release Signal receipt and emitted as the
+      idempotency-key output for the downstream release job. Defaults to a
+      stable hash of repository, commit, deliverable, and checklist.
+    required: false
+    default: ''
+  rail-job-id:
+    description: >-
+      Job id on your rail, bound into the receipt. Defaults to
+      owner/repo#pr@sha.
+    required: false
+    default: ''
+  receipt-file:
+    description: >-
+      Path to write the Release Signal receipt JSON to, for artifact upload
+      or a downstream job. The receipt is always in the release-signal
+      output and the PR comment.
+    required: false
+    default: ''
+
 outputs:
   verdict:
     description: 'complete, reject, skipped, or auth-required.'
@@ -110,6 +149,26 @@ outputs:
     description: Tribunl task id for the submitted job.
   failed-checks:
     description: Comma-separated ids of the failed checks. Empty when all checks pass.
+
+  releasable:
+    description: >-
+      Pay on Complete release signal, string true or false. True only on a
+      signed complete verdict that is final (immediate finality, appeal
+      waiver, or appeal window passed). Gate a downstream release job on
+      this output and dedupe the release on idempotency-key.
+  state:
+    description: 'Pay on Complete state: released, pending-finality, or held.'
+  reason:
+    description: >-
+      Why payment is held or pending: reject, payment-required, error,
+      timeout, unknown-verdict, unsigned-verdict, appeal-window, skipped,
+      or validation. Empty when releasable.
+  appeal-deadline:
+    description: ISO time the 48 hour appeal window ends, when a verdict was judged.
+  idempotency-key:
+    description: Dedupe key for the downstream release step, bound into the receipt.
+  release-signal:
+    description: Release Signal receipt JSON (Pay on Complete spec v0.1), on every judged outcome.
 
 runs:
   using: node20
