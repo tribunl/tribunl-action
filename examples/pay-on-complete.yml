@@ -1,0 +1,80 @@
+# Example workflow: Pay on Complete in CI.
+# Tribunl judges the pull request diff. A downstream job releases payment
+# only when the releasable output is true: a signed complete verdict that
+# is final. Reject, error, timeout, unknown, unsigned, and payment
+# required all hold.
+#
+# Finality defaults to the 48 hour appeal window: complete inside the
+# window is pending-finality and releasable stays false. Rerun this
+# workflow after the appeal deadline (or set appeal-waived: true with a
+# real waiver) and the rerun finalizes from the receipt in the PR
+# comment, with no new judging and no new charge.
+#
+# Copy to .github/workflows/pay-on-complete.yml and save a Tribunl API
+# key as the TRIBUNL_API_KEY repository secret. Replace the release step
+# with your own rail code. Tribunl never holds funds and never signs
+# payments; the release job is yours, and it must dedupe on the
+# idempotency key so a workflow rerun cannot pay twice.
+
+name: Pay on Complete
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  tribunl:
+    runs-on: ubuntu-latest
+    outputs:
+      verdict: ${{ steps.tribunl.outputs.verdict }}
+      releasable: ${{ steps.tribunl.outputs.releasable }}
+      state: ${{ steps.tribunl.outputs.state }}
+      appeal-deadline: ${{ steps.tribunl.outputs.appeal-deadline }}
+      idempotency-key: ${{ steps.tribunl.outputs.idempotency-key }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: tribunl
+        uses: tribunl/tribunl-action@v1
+        with:
+          api-key: ${{ secrets.TRIBUNL_API_KEY }}
+          job-type: code
+          job-value-usd: '100'
+          # Default finality is appeal-window. Immediate is explicit
+          # opt-in chosen before judging: it releases on complete, and a
+          # later appeal cannot pull money back.
+          finality: appeal-window
+          receipt-file: tribunl-receipt.json
+
+      - name: Upload the Release Signal receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tribunl-receipt
+          path: tribunl-receipt.json
+          if-no-files-found: ignore
+
+  release-payment:
+    needs: tribunl
+    if: needs.tribunl.outputs.releasable == 'true'
+    runs-on: ubuntu-latest
+    # One release attempt at a time per agreement. The rail call itself
+    # must also dedupe on the idempotency key.
+    concurrency:
+      group: pay-on-complete-${{ needs.tribunl.outputs.idempotency-key }}
+      cancel-in-progress: false
+    steps:
+      - name: Release payment on your rail
+        env:
+          IDEMPOTENCY_KEY: ${{ needs.tribunl.outputs.idempotency-key }}
+        run: |
+          echo "Releasing payment for agreement $IDEMPOTENCY_KEY"
+          # Replace with your rail call, passing the idempotency key so a
+          # retry or workflow rerun cannot pay twice, for example:
+          # ./scripts/release-payment.sh "$IDEMPOTENCY_KEY"

@@ -1,6 +1,6 @@
 # Example workflow: judge every pull request diff with Tribunl.
 # Copy this file to .github/workflows/tribunl.yml in your repository,
-# proposed action repo, confirm slug at creation
+# Tribunl API key as the TRIBUNL_API_KEY
 # repository secret (Settings, then Secrets and variables, then Actions).
 
 name: Tribunl verdict
@@ -25,7 +25,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: thecapitalmatrixsystems-lgtm/tribunl-action@v1
+      - uses: tribunl/tribunl-action@v1
         with:
           api-key: ${{ secrets.TRIBUNL_API_KEY }}
           # brief defaults to the PR title and body. Override if the PR
