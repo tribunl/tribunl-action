@@ -171,7 +171,7 @@ default stands: judge fork work from a maintainer-owned branch.
 
 ## Pricing and trials
 
-A code verdict costs $2. Free trials cover the core and retail job types,
+A code verdict costs $2. Free trials cover every job type,
 and code work (`job-type: code`) counts under core, so trial verdicts can
 judge PRs. Trial verdicts run on testnet and do not count toward public totals.
 
