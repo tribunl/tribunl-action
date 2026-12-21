@@ -173,7 +173,7 @@ default stands: judge fork work from a maintainer-owned branch.
 
 A code verdict costs $2. Free trials cover the core and retail job types,
 and code work (`job-type: code`) counts under core, so trial verdicts can
-judge PRs. Trial verdicts run on testnet.
+judge PRs. Trial verdicts run on testnet and do not count toward public totals.
 
 When payment is needed and none is set up, Tribunl returns an
 auth-required state. CI cannot pay interactively, so the action fails with
@@ -207,9 +207,3 @@ skip-if-judged guard, diff truncation, verdict rendering, auth-required,
 and fork skipping. No test makes a real network call or spends anything.
 
 
-## Pay on Complete
-
-Lock payment on your rail. Tribunl judges delivered work against the pinned checklist. Complete releases. Reject holds for revision, refund, or dispute under rail rules. Rail or parties hold funds. Tribunl never holds funds, no take rate. ACP escrow first, proven Base mainnet.
-
-Guide: https://thetribunl.com/pay-on-complete/
-Past verdicts: https://thetribunl.com/verdicts/
