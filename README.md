@@ -17,7 +17,7 @@ Action concierge live Dec 29, 2026: https://thetribunl.com/concierge/ does the l
 - The GitHub Marketplace listing is live. Payment reconciliation, the ledger, and appeal paths are live, along with the badge generator.
 - Pay on Complete releasable output is live in v1.1.0 (@v1 points at v1.1.0): releasable is true only on a signed complete verdict that is final, pending-finality inside the 48 hour appeal window with a rerun to finalize and no re-judging, immediate release explicit opt-in, Release Signal receipt on every judged outcome, fail closed. Gate a downstream release job on releasable. Spec: https://thetribunl.com/standard/pay-on-complete-0.1/ Example: examples/pay-on-complete.yml
 - Adapters are available for LangChain, CrewAI, AutoGen, and the Vercel AI SDK (@tribunl/ai-sdk on npm).
-- Weekly digest: [Interesting Fails Of The Week: The Tribunl Reject Digest, Issue 001](https://thetribunl.com/digest/001/) is live, with reject patterns to watch for in pull requests this action checks. [Archive](https://thetribunl.com/digest/), [RSS](https://thetribunl.com/digest/rss.xml), and [JSON feed](https://thetribunl.com/digest/feed.json).
+- Weekly digest: [Interesting Fails Of The Week: The Tribunl Reject Digest, Issue 003](https://thetribunl.com/digest/003/) is live, with reject patterns to watch for in pull requests this action checks. [Archive](https://thetribunl.com/digest/), [RSS](https://thetribunl.com/digest/rss.xml), and [JSON feed](https://thetribunl.com/digest/feed.json).
 - [How it works](https://thetribunl.com/) and [Compare Tribunl](https://thetribunl.com/compare/).
 
 Judge a pull request with Tribunl, an independent evaluator, and get the
