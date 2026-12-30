@@ -213,3 +213,6 @@ skip-if-judged guard, diff truncation, verdict rendering, auth-required,
 and fork skipping. No test makes a real network call or spends anything.
 
 
+
+If Tribunl is useful to your agents, a [star](https://github.com/tribunl/tribunl-action) helps other developers find it.
+
